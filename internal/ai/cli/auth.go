@@ -29,6 +29,7 @@ const (
 type AuthCommand struct {
 	Program string
 	Args    []string
+	Env     []string
 }
 
 var loginReservations = struct {
@@ -74,6 +75,13 @@ func LoginCommand(kind, path string, device bool) (AuthCommand, error) {
 			return AuthCommand{}, errors.New("cli: unsupported_auth")
 		}
 		args = append(args, "--device-auth")
+	}
+	if kind == store.KindCodeyCLI {
+		env := PathEnv()
+		if dir := codeyUserAgentDir(); dir != "" {
+			env = append(env, "CODEY_CODING_AGENT_DIR="+dir)
+		}
+		return AuthCommand{Program: c.program, Args: c.args, Env: env}, nil
 	}
 	if kind == store.KindPiCLI {
 		// Pi's `auth login` requires a provider on the command line, and its own
@@ -141,6 +149,8 @@ func CheckAuth(parent context.Context, kind, path string) (AuthState, error) {
 		c.args = append(c.args, "--standalone", "auth", "list", "--format", "json")
 		c.env = append(c.env, "OPENCODE_CONFIG_CONTENT={}", "OPENCODE_DISABLE_PROJECT_CONFIG=1",
 			"OPENCODE_DISABLE_CLAUDE_CODE=1", "OPENCODE_DISABLE_AUTOUPDATE=1")
+	case store.KindCodeyCLI:
+		return AuthUnknown, nil // Credentials are model-provider specific.
 	case store.KindPiCLI:
 		// Pi checks credentials for a named provider, and this provider entry
 		// selects only "default", so there is no account state to report.

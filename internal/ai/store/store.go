@@ -287,6 +287,7 @@ const (
 	KindCodexCLI    = "codex-cli"
 	KindOpenCodeCLI = "opencode-cli"
 	KindPiCLI       = "pi-cli"
+	KindCodeyCLI    = "codey-cli"
 	KindQoderCLI    = "qoder-cli"
 	KindCursorCLI   = "cursor-cli"
 )
@@ -317,7 +318,7 @@ func ValidAPIFormat(format string) bool {
 }
 
 func IsCLIKind(kind string) bool {
-	return kind == KindClaudeCLI || kind == KindCodexCLI || kind == KindOpenCodeCLI || kind == KindPiCLI || kind == KindQoderCLI || kind == KindCursorCLI
+	return kind == KindClaudeCLI || kind == KindCodexCLI || kind == KindOpenCodeCLI || kind == KindPiCLI || kind == KindCodeyCLI || kind == KindQoderCLI || kind == KindCursorCLI
 }
 
 func ValidProviderKind(kind string) bool {

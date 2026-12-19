@@ -49,6 +49,7 @@ var aiPresets = [...]aiPreset{
 	{label: "Codex CLI", icon: icons.AiOpenai, kind: store.KindCodexCLI},
 	{label: "OpenCode CLI", icon: icons.AiOpencode, kind: store.KindOpenCodeCLI},
 	{label: "Pi CLI", icon: icons.Bot, kind: store.KindPiCLI},
+	{label: "Codey CLI", icon: icons.Bot, kind: store.KindCodeyCLI},
 	{label: "Qoder CLI", icon: icons.AiQoder, kind: store.KindQoderCLI},
 	{label: "Cursor CLI", icon: icons.AiCursor, kind: store.KindCursorCLI},
 	{label: "无限星河AI（Infistar）", icon: icons.AiInfistar, kind: store.KindOpenAI, url: "https://infistar.cc/v1",

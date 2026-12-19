@@ -24,7 +24,12 @@ type parser struct {
 	session string
 }
 
-func newParser(kind string) *parser { return &parser{kind: kind} }
+func newParser(kind string) *parser {
+	if kind == "codey-cli" {
+		kind = "pi-cli" // Codey emits the same JSON event protocol.
+	}
+	return &parser{kind: kind}
+}
 func (p *parser) line(line []byte) ([]llm.Event, error) {
 	var header struct {
 		Type      string `json:"type"`

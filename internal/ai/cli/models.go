@@ -24,6 +24,7 @@ var modelDiscoveryAdapters = map[string]func(context.Context, command) ([]llm.Mo
 	store.KindClaudeCLI:   claudeModels,
 	store.KindOpenCodeCLI: openCodeCatalogModels,
 	store.KindPiCLI:       modelIDs(piModels),
+	store.KindCodeyCLI:    modelIDs(codeyModels),
 	store.KindQoderCLI:    modelIDs(qoderModels),
 	store.KindCursorCLI:   modelIDs(cursorModels),
 }
@@ -212,8 +213,13 @@ func piModels(ctx context.Context, c command) ([]string, error) {
 	}
 	c.env = append(c.env, "PI_CODING_AGENT_DIR="+agent, "PI_SKIP_VERSION_CHECK=1", "PI_TELEMETRY=0", "PI_OFFLINE=1")
 	c.args = append(append([]string{}, c.args...), "--mode", "rpc", "--no-extensions", "--no-builtin-tools", "--no-skills", "--no-prompt-templates", "--no-context-files", "--no-approve", "--no-session")
+	return piWireModels(ctx, c)
+}
+
+// piWireModels decodes the model catalog protocol shared by Pi and Codey.
+func piWireModels(ctx context.Context, c command) ([]string, error) {
 	var names []string
-	err = queryModelProtocol(ctx, c, map[string]string{"id": "motty-models", "type": "get_available_models"}, func(raw []byte, _ func(any) error) (bool, error) {
+	err := queryModelProtocol(ctx, c, map[string]string{"id": "motty-models", "type": "get_available_models"}, func(raw []byte, _ func(any) error) (bool, error) {
 		var response struct {
 			Type    string `json:"type"`
 			ID      string `json:"id"`
