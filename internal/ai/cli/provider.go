@@ -296,6 +296,14 @@ func (p *provider) RunSession(parent context.Context, req llm.Request, call func
 	if err != nil {
 		return err
 	}
+	if p.kind == store.KindCodeyCLI {
+		check := base
+		check.dir = dir
+		check.env = append([]string{}, c.env...)
+		if err := verifyCodeyMCP(ctx, check, serverName, toolNames); err != nil {
+			return err
+		}
+	}
 	if p.kind == store.KindPiCLI {
 		check := base
 		check.dir = dir

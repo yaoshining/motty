@@ -173,7 +173,11 @@ func (s *State) aiBeginCLILogin(id string, device bool) {
 			dir, err = os.MkdirTemp("", "motty-cli-login-")
 		}
 		if err == nil && ctx.Err() == nil {
-			config := localshell.Config{Shell: command.Program, Args: command.Args, Dir: dir, Env: cli.PathEnv(), Cols: 90, Rows: 16, Notify: func() { s.aiPost(func(s *State) { s.aiPumpCLILogin() }) }}
+			env := command.Env
+			if env == nil {
+				env = cli.PathEnv()
+			}
+			config := localshell.Config{Shell: command.Program, Args: command.Args, Dir: dir, Env: env, Cols: 90, Rows: 16, Notify: func() { s.aiPost(func(s *State) { s.aiPumpCLILogin() }) }}
 			if start != nil {
 				shell, err = start(config)
 			} else {

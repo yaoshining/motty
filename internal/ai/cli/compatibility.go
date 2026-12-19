@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"motty/internal/ai/store"
 )
 
 type adapter struct {
@@ -89,6 +91,9 @@ func helpFlags(raw []byte) map[string]bool {
 }
 
 func probe(ctx context.Context, kind string, c *command) error {
+	if kind == store.KindCodeyCLI {
+		return codeyProbe(ctx, c)
+	}
 	a, ok := adapters[kind]
 	if !ok {
 		return errors.New("cli: unsupported_provider")

@@ -58,6 +58,7 @@ var openCodeV2Adapter = adapter{
 }
 
 var adapters = map[string]adapter{
+	store.KindCodeyCLI: codeyAdapter,
 	store.KindClaudeCLI: {
 		program: "claude",
 		required: []string{"--settings", "--setting-sources", "--strict-mcp-config", "--tools", "--disable-slash-commands",
@@ -651,6 +652,8 @@ func buildCommand(kind string, c command, req llm.Request, dir, url, token strin
 		for _, file := range images {
 			c.args = append(c.args, "--attachment="+file)
 		}
+	case store.KindCodeyCLI:
+		return buildCodeyCommand(c, req, images, dir, url, token, server)
 	case store.KindPiCLI:
 		agent, err := piAgentDir(dir)
 		if err != nil {
