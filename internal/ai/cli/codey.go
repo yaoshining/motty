@@ -42,6 +42,12 @@ func codeyRuntimeEnv(agent string) []string {
 }
 
 func codeyProbe(ctx context.Context, c *command) error {
+	key := probeCacheKey(codeyAdapter, *c)
+	if cached, ok := probeCache.Load(key); ok {
+		entry := cached.(probeResult)
+		c.version, c.flavor = entry.version, entry.flavor
+		return nil
+	}
 	dir, err := os.MkdirTemp("", "motty-codey-probe-")
 	if err != nil {
 		return errors.New("cli: runtime_directory_failed")
@@ -50,10 +56,12 @@ func codeyProbe(ctx context.Context, c *command) error {
 	check := *c
 	check.dir = dir
 	check.env = append(append([]string{}, c.env...), codeyRuntimeEnv(dir)...)
+	defer probeCache.Delete(probeCacheKey(codeyAdapter, check))
 	if err := probeAdapter(ctx, codeyAdapter, &check); err != nil {
 		return err
 	}
 	c.version, c.flavor = check.version, check.flavor
+	probeCache.Store(key, probeResult{version: c.version, flavor: c.flavor})
 	return nil
 }
 

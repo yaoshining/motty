@@ -1,8 +1,6 @@
 package cli
 
 import (
-	"motty/internal/ai/store"
-
 	"context"
 	"encoding/json"
 	"errors"
@@ -13,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"motty/internal/ai/store"
 )
 
 type adapter struct {

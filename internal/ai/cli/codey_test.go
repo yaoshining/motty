@@ -3,8 +3,6 @@ package cli
 import (
 	"context"
 	"encoding/json"
-	"motty/internal/ai/mcp"
-	"motty/internal/ai/tools"
 	"os"
 	"path/filepath"
 	"slices"
@@ -12,8 +10,11 @@ import (
 	"testing"
 	"time"
 
+	"motty/internal/ai/gate"
 	"motty/internal/ai/llm"
+	"motty/internal/ai/mcp"
 	"motty/internal/ai/store"
+	"motty/internal/ai/tools"
 )
 
 func TestCodeyProviderIsolation(t *testing.T) {
@@ -139,7 +140,10 @@ func TestCodeyScopedMCPLive(t *testing.T) {
 		t.Fatal(err)
 	}
 	token := mcp.GenerateToken()
-	srv, err := mcp.New(mcp.Config{Token: token, Tools: []tools.Spec{{Name: "probe_marker", Description: "Test scope", Schema: json.RawMessage(`{"type":"object"}`)}}})
+	srv, err := mcp.New(mcp.Config{Token: token, Dispatch: func(context.Context, string, []byte) gate.Result {
+		t.Error("test tool must not be invoked")
+		return gate.Result{}
+	}, Tools: []tools.Spec{{Name: "probe_marker", Description: "Test scope", Schema: json.RawMessage(`{"type":"object"}`)}}})
 	if err != nil {
 		ln.Close()
 		t.Fatal(err)
