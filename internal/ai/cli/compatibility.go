@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"motty/internal/ai/store"
+
 	"context"
 	"encoding/json"
 	"errors"
