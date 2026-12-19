@@ -3,6 +3,7 @@ package i18n
 // The English catalog lives here, one file per language.
 
 var EnglishMessages = Messages{
+	ConnectionTimings: ConnectionTimingsMessages{IncludesPrompts: "Includes time waiting for confirmation and input.", Title: "Connection timings", Preparation: "Preparation", Transport: "Proxy / jump transport", KeyExchange: "Key exchange", Authentication: "Authentication", Running: "In progress", Completed: "Completed", Failed: "Failed"},
 	Themes: ThemeMessages{
 		Custom:                      "Custom",
 		InterfaceColors:             "Interface colors",
@@ -193,6 +194,7 @@ var EnglishMessages = Messages{
 		SummaryAllMain:     "All in main window",
 		SummaryDetachedFmt: "%d / %d in separate windows",
 		ResetAllMain:       "All in main window",
+		ResetDefaults:      "Restore defaults",
 		ModeMain:           "Main window",
 		ModeWindow:         "Separate window",
 		SFTPWorkspace:      "File transfer workspace",
@@ -462,6 +464,7 @@ var EnglishMessages = Messages{
 	SettingsTabsHorizontal:                    "Horizontal",
 	SettingsTabsVertical:                      "Vertical",
 	SettingsTabNumbers:                        "Tab numbers",
+	SettingsTabIcons:                          "Tab icons",
 	SettingsNumberDuplicateTabs:               "Number duplicate tab names",
 	SettingsNumberDuplicateTabsDescription:    "Only affects new tabs, not manually named tabs.",
 	HideAppNavigation:                         "Hide app navigation",
@@ -678,9 +681,8 @@ var EnglishMessages = Messages{
 	SettingsCloseOnEndClean:                   "Close on clean exit",
 	SettingsCloseOnEndAlways:                  "Close always",
 	SettingsShare:                             "Share connections",
-	SettingsShareDescription:                  "Splits and terminal copies reuse the SSH connection. Terminal copies also require cross-tab reuse on the host.",
+	SettingsShareDescription:                  "Splits and terminal copies reuse the SSH connection.",
 	ConnShareDisabled:                         "SSH connection sharing is disabled globally.",
-	ConnShareHostDisabled:                     "This host does not allow SSH connection sharing across tabs.",
 	ConnShareUnavailable:                      "The current SSH connection is unavailable.",
 	ConnDuplicateRefused:                      "The SSH server refused to open a new terminal session.",
 	ConnDuplicateFailed:                       "Could not copy the terminal. See the log for details.",
@@ -1971,6 +1973,8 @@ var englishAIPanel = AIPanelMessages{
 	HideOutput:  "Hide output",
 	CopyCode:    "Copy code",
 	CopyAnswer:  "Copy answer",
+	CopyCommand: "Copy command",
+	CopyOutput:  "Copy output",
 	AnswerText:  "Answer text",
 
 	ToolListSessions:     "List sessions",
@@ -4210,6 +4214,10 @@ var englishDesktop = DesktopMessages{
 	StripPlain:                "Not encrypted",
 	StripClipboard:            "Clipboard shared",
 	StripClipboardShare:       "Share clipboard",
+	StripClipboardConnecting:  "Clipboard connecting",
+	StripClipboardPreparing:   "Preparing files",
+	StripClipboardRejected:    "Clipboard not ready",
+	StripClipboardPaused:      "Clipboard not shared",
 	Disconnected:              "Disconnected",
 	DisconnectedFmt:           "The remote desktop ended the connection: %s",
 	Reconnect:                 "Reconnect",

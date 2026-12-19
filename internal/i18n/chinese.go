@@ -3,6 +3,7 @@ package i18n
 // The Chinese catalog lives here, one file per language.
 
 var ChineseMessages = Messages{
+	ConnectionTimings: ConnectionTimingsMessages{IncludesPrompts: "包含等待确认和输入的时间。", Title: "连接耗时", Preparation: "准备连接", Transport: "代理 / 跳板传输", KeyExchange: "密钥交换", Authentication: "认证", Running: "进行中", Completed: "完成", Failed: "失败"},
 	Themes: ThemeMessages{
 		Custom:                      "自定义",
 		InterfaceColors:             "界面颜色",
@@ -193,6 +194,7 @@ var ChineseMessages = Messages{
 		SummaryAllMain:     "全部默认在主窗口内",
 		SummaryDetachedFmt: "%d / %d 项默认独立窗口",
 		ResetAllMain:       "全部设为主窗口",
+		ResetDefaults:      "恢复默认",
 		ModeMain:           "主窗口内",
 		ModeWindow:         "独立窗口",
 		SFTPWorkspace:      "文件传输工作区",
@@ -462,6 +464,7 @@ var ChineseMessages = Messages{
 	SettingsTabsHorizontal:                    "水平",
 	SettingsTabsVertical:                      "垂直",
 	SettingsTabNumbers:                        "显示标签编号",
+	SettingsTabIcons:                          "显示标签图标",
 	SettingsNumberDuplicateTabs:               "自动编号同名标签",
 	SettingsNumberDuplicateTabsDescription:    "只影响新建标签，手动命名不受影响。",
 	HideAppNavigation:                         "隐藏应用导航栏",
@@ -678,9 +681,8 @@ var ChineseMessages = Messages{
 	SettingsCloseOnEndClean:                   "正常退出时关闭",
 	SettingsCloseOnEndAlways:                  "总是关闭",
 	SettingsShare:                             "共享连接",
-	SettingsShareDescription:                  "分屏和复制当前终端时复用 SSH 连接。复制当前终端还需主机允许跨标签复用。",
+	SettingsShareDescription:                  "分屏和复制当前终端时复用 SSH 连接。",
 	ConnShareDisabled:                         "SSH 连接复用已被全局禁用",
-	ConnShareHostDisabled:                     "当前主机禁止 SSH 连接复用",
 	ConnShareUnavailable:                      "当前 SSH 连接不可用",
 	ConnDuplicateRefused:                      "SSH 服务器拒绝创建新的终端会话",
 	ConnDuplicateFailed:                       "无法复制当前终端，请查看日志了解详情。",
@@ -1971,6 +1973,8 @@ var chineseAIPanel = AIPanelMessages{
 	HideOutput:  "隐藏输出",
 	CopyCode:    "复制代码",
 	CopyAnswer:  "复制回答",
+	CopyCommand: "复制命令",
+	CopyOutput:  "复制输出",
 	AnswerText:  "回答内容",
 
 	ToolListSessions:     "列出会话",
@@ -4210,6 +4214,10 @@ var chineseDesktop = DesktopMessages{
 	StripPlain:                "未加密",
 	StripClipboard:            "剪贴板已共享",
 	StripClipboardShare:       "共享剪贴板",
+	StripClipboardConnecting:  "剪贴板连接中",
+	StripClipboardPreparing:   "文件准备中",
+	StripClipboardRejected:    "剪贴板未就绪",
+	StripClipboardPaused:      "剪贴板未共享",
 	Disconnected:              "已断开",
 	DisconnectedFmt:           "远程桌面结束了连接：%s",
 	Reconnect:                 "重新连接",

@@ -3,6 +3,7 @@
 package i18n
 
 var TraditionalMessages = Messages{
+	ConnectionTimings: ConnectionTimingsMessages{IncludesPrompts: "包含等待確認和輸入的時間。", Title: "連線耗時", Preparation: "準備連線", Transport: "代理 / 跳板傳輸", KeyExchange: "金鑰交換", Authentication: "認證", Running: "進行中", Completed: "完成", Failed: "失敗"},
 	Themes: ThemeMessages{
 		Custom:                      "自訂",
 		InterfaceColors:             "介面色彩",
@@ -193,6 +194,7 @@ var TraditionalMessages = Messages{
 		SummaryAllMain:     "全部預設在主視窗內",
 		SummaryDetachedFmt: "%d / %d 項預設獨立視窗",
 		ResetAllMain:       "全部設為主視窗",
+		ResetDefaults:      "還原預設",
 		ModeMain:           "主視窗內",
 		ModeWindow:         "獨立視窗",
 		SFTPWorkspace:      "檔案傳輸工作區",
@@ -462,6 +464,7 @@ var TraditionalMessages = Messages{
 	SettingsTabsHorizontal:                    "水平",
 	SettingsTabsVertical:                      "垂直",
 	SettingsTabNumbers:                        "顯示標籤編號",
+	SettingsTabIcons:                          "顯示分頁圖示",
 	SettingsNumberDuplicateTabs:               "自動編號同名標籤",
 	SettingsNumberDuplicateTabsDescription:    "只影響新建標籤，手動命名不受影響。",
 	HideAppNavigation:                         "隱藏應用程式導覽列",
@@ -678,9 +681,8 @@ var TraditionalMessages = Messages{
 	SettingsCloseOnEndClean:                   "正常退出時關閉",
 	SettingsCloseOnEndAlways:                  "總是關閉",
 	SettingsShare:                             "共享連線",
-	SettingsShareDescription:                  "分割畫面和複製目前終端機時重用 SSH 連線。複製目前終端機還需主機允許跨分頁重用。",
+	SettingsShareDescription:                  "分割畫面和複製目前終端機時重用 SSH 連線。",
 	ConnShareDisabled:                         "SSH 連線重用已被全域停用",
-	ConnShareHostDisabled:                     "目前主機禁止重用 SSH 連線",
 	ConnShareUnavailable:                      "目前的 SSH 連線無法使用",
 	ConnDuplicateRefused:                      "SSH 伺服器拒絕建立新的終端機工作階段",
 	ConnDuplicateFailed:                       "無法複製目前終端機，請查看記錄以瞭解詳情。",
@@ -1971,6 +1973,8 @@ var traditionalAIPanel = AIPanelMessages{
 	HideOutput:  "隱藏輸出",
 	CopyCode:    "複製程式碼",
 	CopyAnswer:  "複製回答",
+	CopyCommand: "複製命令",
+	CopyOutput:  "複製輸出",
 	AnswerText:  "回答內容",
 
 	ToolListSessions:     "列出工作階段",
@@ -4209,6 +4213,10 @@ var traditionalDesktop = DesktopMessages{
 	StripPlain:                "未加密",
 	StripClipboard:            "剪貼簿已共享",
 	StripClipboardShare:       "共享剪貼簿",
+	StripClipboardConnecting:  "剪貼簿連線中",
+	StripClipboardPreparing:   "檔案準備中",
+	StripClipboardRejected:    "剪貼簿未就緒",
+	StripClipboardPaused:      "剪貼簿未共享",
 	Disconnected:              "已中斷",
 	DisconnectedFmt:           "遠端桌面結束了連線：%s",
 	Reconnect:                 "重新連線",
