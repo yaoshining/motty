@@ -31,6 +31,9 @@ func newParser(kind string) *parser {
 	return &parser{kind: kind}
 }
 func (p *parser) line(line []byte) ([]llm.Event, error) {
+	if p.kind == "antigravity-cli" {
+		return p.antigravityLine(line)
+	}
 	var header struct {
 		Type      string `json:"type"`
 		IsError   bool   `json:"is_error"`
@@ -44,7 +47,7 @@ func (p *parser) line(line []byte) ([]llm.Event, error) {
 	}
 	relevant := false
 	switch p.kind {
-	case "claude-code-cli", "qoder-cli":
+	case "claude-code-cli", "codebuddy-cli", "qoder-cli":
 		relevant = header.Type == "stream_event" || header.Type == "assistant" || header.Type == "result"
 	case "codex-cli":
 		relevant = header.Type == "item.completed" || header.Type == "turn.completed"
@@ -142,7 +145,7 @@ func (p *parser) line(line []byte) ([]llm.Event, error) {
 		}
 	}
 	switch p.kind {
-	case "claude-code-cli", "qoder-cli":
+	case "claude-code-cli", "codebuddy-cli", "qoder-cli":
 		switch v.Type {
 		case "stream_event":
 			if v.Event.Type == "message_start" {
@@ -305,7 +308,7 @@ func providerError(raw []byte) error {
 // which can contain credentials, never reaches the user or logs.
 func classifyProviderError(message string) error {
 	text := strings.ToLower(message)
-	for _, hint := range []string{"not logged in", "not authenticated", "please log in", "please run /login", "login required"} {
+	for _, hint := range []string{"not logged in", "not authenticated", "authentication required", "authentication failed", "not signed in", "please sign in", "please log in", "please run /login", "use /login", "login required"} {
 		if strings.Contains(text, hint) {
 			return errors.New("cli: login_required")
 		}

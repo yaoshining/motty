@@ -28,6 +28,8 @@ type DesktopMessages struct {
 	ViaSSH                    string
 	ViaSSHRouted              string
 	ShareClipboard            string
+	ReadOnly                  string
+	ShowLocalPointer          string
 	HideBars                  string
 	CaptureKeyboard           string
 	ReconnectOnResize         string
@@ -35,8 +37,13 @@ type DesktopMessages struct {
 	RemoteAudio               string
 	Microphone                string
 	AllMonitors               string
+	AllMonitorsNote           string
+	AllMonitorsUnavailable    string
+	FullscreenOnConnect       string
 	SharedFolder              string
 	SharedFolderPlaceholder   string
+	AlternateShell            string
+	AlternateShellPlaceholder string
 	StandardSecurity          string
 	StandardSecurityNote      string
 	StandardFallback          string
@@ -55,6 +62,7 @@ type DesktopMessages struct {
 	ColorDepthField           string
 	ColorDepthFmt             string
 	ColorDepthDefaultFmt      string
+	ColorDepthBitmapFmt       string
 	Resolution                string
 	ResolutionField           string
 	ResolutionAuto            string
@@ -62,6 +70,7 @@ type DesktopMessages struct {
 	ResolutionApply           string
 	ResolutionCustomField     string
 	ErrResolution             string
+	ErrAlternateShell         string
 	RemoteScaleField          string
 	RemoteScaleStandard       string
 	RemoteScaleDefaultFmt     string
@@ -109,6 +118,7 @@ type DesktopMessages struct {
 	TypeLoginPassword         string
 	StripCaptured             string
 	StripReleased             string
+	StripReadOnly             string
 	StripSizeFmt              string
 	StripEncrypted            string
 	StripPlain                string
@@ -126,4 +136,9 @@ type DesktopMessages struct {
 	StatusReleased            string
 	StatusCaptured            string
 	ErrNoDesktop              string
+
+	// CaptureOwnerDesktop and CaptureOwnerMotty name who receives the keyboard
+	// on the desktop bar's keyboard switch, which shows its state in words.
+	CaptureOwnerDesktop string
+	CaptureOwnerMotty   string
 }

@@ -20,10 +20,11 @@ var (
 	hitSFTPMenuOpen               = tree.ID(sftpMenuHits, "sftp-menu-open")
 	hitSFTPMenuExecute            = tree.ID(sftpMenuHits, "sftp-menu-execute")
 	hitSFTPMenuDownload           = tree.ID(sftpMenuHits, "sftp-menu-download")
-	hitSFTPMenuDownloadHere       = tree.ID(sftpMenuHits, "sftp-menu-download-here")
+	hitSFTPMenuDownloadTo         = tree.ID(sftpMenuHits, "sftp-menu-download-to")
 	hitSFTPMenuSend               = tree.ID(sftpMenuHits, "sftp-menu-send")
 	hitSFTPMenuInsertPath         = tree.ID(sftpMenuHits, "sftp-menu-insert-path")
 	hitSFTPMenuEdit               = tree.ID(sftpMenuHits, "sftp-menu-edit")
+	hitSFTPEditCopy               = tree.ID(sftpMenuHits, "sftp-edit-copy")
 	hitSFTPMenuReveal             = tree.ID(sftpMenuHits, "sftp-menu-reveal")
 	hitSFTPMenuOpenFolder         = tree.ID(sftpMenuHits, "sftp-menu-open-folder")
 	hitSFTPMenuRename             = tree.ID(sftpMenuHits, "sftp-menu-rename")
@@ -39,7 +40,9 @@ var (
 	hitSFTPMenuPasteFiles         = tree.ID(sftpMenuHits, "sftp-menu-paste-files")
 	hitSFTPMenuGoToLink           = tree.ID(sftpMenuHits, "sftp-menu-go-to-link")
 	hitSFTPMenuLocateFromTerminal = tree.ID(sftpMenuHits, "sftp-menu-locate-from-terminal")
+	hitSFTPMenuLocateTerminal     = tree.ID(sftpMenuHits, "sftp-menu-locate-terminal")
 	hitSFTPMenuRefresh            = tree.ID(sftpMenuHits, "sftp-menu-refresh")
+	hitSFTPMenuAskAI              = tree.ID(sftpMenuHits, "sftp-menu-ask-ai")
 )
 
 // sftpMenuAction is the button of the bar that a menu row stands for.
@@ -51,8 +54,10 @@ func sftpMenuAction(id gfx.ID) (gfx.ID, bool) {
 		return hitSFTPExecute, true
 	case hitSFTPMenuDownload:
 		return hitSFTPDownload, true
-	case hitSFTPMenuDownloadHere:
-		return hitSFTPDownloadHere, true
+	case hitSFTPCompressedDownload:
+		return hitSFTPCompressedDownload, true
+	case hitSFTPMenuDownloadTo:
+		return hitSFTPDownloadTo, true
 	case hitSFTPMenuSend:
 		return hitSFTPSend, true
 	case hitSFTPMenuInsertPath:
@@ -89,9 +94,13 @@ func sftpMenuAction(id gfx.ID) (gfx.ID, bool) {
 		return hitSFTPPasteFiles, true
 	case hitSFTPMenuLocateFromTerminal:
 		return hitSFTPLocateFromTerminal, true
+	case hitSFTPMenuLocateTerminal:
+		return hitSFTPLocateTerminal, true
 	case hitSFTPMenuRefresh:
 		return hitSFTPRefresh, true
-	case hitSFTPNewFile, hitSFTPNewDirectory, hitSFTPUpload, hitSFTPUploadDirectory, hitSFTPNewLink, hitSFTPSaveLinkAs,
+	case hitSFTPMenuAskAI:
+		return hitSFTPMenuAskAI, true
+	case hitSFTPNewFile, hitSFTPNewDirectory, hitSFTPUpload, hitSFTPUploadDirectory, hitSFTPCompressedFile, hitSFTPCompressedFolder, hitSFTPCompressedSend, hitSFTPNewLink, hitSFTPSaveLinkAs, hitSFTPEditCopy,
 		hitSFTPCopyName, hitSFTPCopyPath, hitSFTPCopyCurrentPath, hitSFTPProperties, hitSFTPCopyFiles, hitSFTPPasteFiles:
 		return id, true
 	}
@@ -199,6 +208,17 @@ func (state *State) sftpMenuRows(session *Session, view *sftpView) menuRows {
 	busy := view.busy && !local || local && view.localBusy
 	icon := func(kind uint8) gfx.Icon { return lucideIcons[kind] }
 	var rows menuRows
+	addDownloads := func(localDir string) {
+		label := messages.SFTPDownload
+		if state.sftpDefaultLocalDownloadDirectory(view) != "" {
+			label = messages.Tools.DownloadHere
+		}
+		rows.add(components.ContextMenuItem{ID: hitSFTPMenuDownload, Label: label, Icon: icon(iconDownload), Disabled: busy})
+		rows.add(components.ContextMenuItem{ID: hitSFTPMenuDownloadTo, Label: messages.Tools.DownloadTo, Icon: icon(iconFileDown), Disabled: busy})
+		if state.canTransferArchive(session, view) {
+			rows.add(components.ContextMenuItem{ID: hitSFTPCompressedDownload, Label: messages.SFTPCompressedDownload, Description: localDir, Value: localDir, Hint: localDir, Disabled: busy})
+		}
+	}
 	if one {
 		rows.add(components.ContextMenuItem{ID: hitSFTPMenuOpen, Label: messages.SFTPOpen, Icon: icon(iconFolderOpen), Disabled: busy})
 		if !local && sftpEntryExecutable(session, selected) {
@@ -234,15 +254,18 @@ func (state *State) sftpMenuRows(session *Session, view *sftpView) menuRows {
 			if local {
 				rows.add(components.ContextMenuItem{ID: hitSFTPMenuSend, Label: w.transferButtonLabel(side),
 					Description: otherPath, Value: otherPath, Hint: otherPath, Icon: icon(iconSFTPUpload), Disabled: otherPath == "" || busy})
+				if other.ready() && !other.isLocal() && state.canTransferArchive(&other.session, other.view) {
+					rows.add(components.ContextMenuItem{ID: hitSFTPCompressedSend, Label: messages.SFTPCompressedUpload, Disabled: otherPath == "" || busy})
+				}
 			} else {
-				rows.add(components.ContextMenuItem{ID: hitSFTPMenuDownload, Label: messages.SFTPDownload, Icon: icon(iconDownload), Disabled: busy})
-				if other != nil && other.ready() {
-					if other.isLocal() {
-						rows.add(components.ContextMenuItem{ID: hitSFTPMenuDownloadHere, Label: messages.Tools.DownloadHere, Icon: icon(iconFileDown), Disabled: busy})
-					} else {
-						rows.add(components.ContextMenuItem{ID: hitSFTPMenuSend, Label: w.transferButtonLabel(side),
-							Description: otherPath, Value: otherPath, Hint: otherPath, Icon: icon(iconCopy), Disabled: otherPath == "" || busy})
-					}
+				localDir := ""
+				if other.ready() && other.isLocal() {
+					localDir = otherPath
+				}
+				addDownloads(localDir)
+				if other != nil && other.ready() && !other.isLocal() {
+					rows.add(components.ContextMenuItem{ID: hitSFTPMenuSend, Label: w.transferButtonLabel(side),
+						Description: otherPath, Value: otherPath, Hint: otherPath, Icon: icon(iconCopy), Disabled: otherPath == "" || busy})
 				}
 			}
 		case view.localOnly:
@@ -250,16 +273,19 @@ func (state *State) sftpMenuRows(session *Session, view *sftpView) menuRows {
 		case local:
 			rows.add(components.ContextMenuItem{ID: hitSFTPMenuSend, Label: messages.Tools.SendToServer,
 				Description: view.path, Value: view.path, Hint: view.path, Icon: icon(iconSFTPUpload), Disabled: view.path == "" || busy})
-		default:
-			rows.add(components.ContextMenuItem{ID: hitSFTPMenuDownload, Label: messages.SFTPDownload, Icon: icon(iconDownload), Disabled: busy})
-			if view.lfolder.path != "" {
-				rows.add(components.ContextMenuItem{ID: hitSFTPMenuDownloadHere, Label: messages.Tools.DownloadHere, Icon: icon(iconFileDown), Disabled: busy})
+			if state.canTransferArchive(session, view) {
+				rows.add(components.ContextMenuItem{ID: hitSFTPCompressedSend, Label: messages.SFTPCompressedUpload, Disabled: view.path == "" || busy})
 			}
+		default:
+			addDownloads("")
 		}
 	}
 	if !local && count > 0 {
 		if !browserPlatform() && view.sftpFolder.selectedFilesOnly() {
 			rows.add(components.ContextMenuItem{ID: hitSFTPMenuEdit, Label: messages.Tools.ExtEditButton, Icon: icon(iconExternal), Disabled: busy || !state.externalEditReady()})
+			if one && selected.Mode.IsRegular() {
+				rows.add(components.ContextMenuItem{ID: hitSFTPEditCopy, Label: messages.Tools.ExtEditCopy, Icon: icon(iconCopy), Disabled: busy})
+			}
 		}
 		rows.separate()
 		if one {
@@ -301,6 +327,9 @@ func (state *State) sftpMenuRows(session *Session, view *sftpView) menuRows {
 	if !local {
 		rows.add(components.ContextMenuItem{ID: hitSFTPUpload, Label: messages.SFTPUpload, Icon: icon(iconSFTPUpload), Disabled: busy})
 		rows.add(components.ContextMenuItem{ID: hitSFTPUploadDirectory, Label: messages.SFTPUploadDirectory, Icon: icon(iconSFTPUploadDirectory), Disabled: busy})
+		if state.canTransferArchive(session, view) {
+			state.addCompressedUploads(&rows, busy)
+		}
 		rows.add(components.ContextMenuItem{ID: hitSFTPNewLink, Label: messages.Tools.TipNewLink, Icon: icon(iconLink), Disabled: busy})
 	}
 	if count > 0 {
@@ -320,6 +349,9 @@ func (state *State) sftpMenuRows(session *Session, view *sftpView) menuRows {
 	} else if view.active().path != "" {
 		rows.add(components.ContextMenuItem{ID: hitSFTPCopyCurrentPath, Label: messages.SFTPWindow.CopyCurrentPath, Icon: icon(iconCopy)})
 	}
+	if !state.elevated && (count > 0 || view.active().path != "") {
+		rows.add(components.ContextMenuItem{ID: hitSFTPMenuAskAI, Label: messages.AIPanel.MenuAskFiles, Icon: icon(iconBot)})
+	}
 	if count > 0 {
 		// The dialog describes one entry, or a whole selection by its counts and
 		// its total size.
@@ -332,6 +364,14 @@ func (state *State) sftpMenuRows(session *Session, view *sftpView) menuRows {
 			Label:    messages.Tools.FilesLocateFromTerminal,
 			Icon:     icon(iconLocateFromTerminal),
 			Disabled: !state.canLocateSFTPFromTerminal(view),
+		})
+	}
+	if count == 0 && view.detached == nil && !local && !view.localOnly {
+		rows.add(components.ContextMenuItem{
+			ID:       hitSFTPMenuLocateTerminal,
+			Label:    messages.Tools.FilesLocateTerminal,
+			Icon:     icon(iconTerminal),
+			Disabled: !state.canLocateSFTPTerminal(view),
 		})
 	}
 	rows.add(components.ContextMenuItem{ID: hitSFTPMenuRefresh, Label: messages.SFTPRefresh, Icon: icon(iconRefresh), Disabled: busy})
