@@ -24,6 +24,7 @@ func runMCPServe(args []string) int {
 	dir := flags.String("data-dir", datadir.Current().Dir, "Motty configuration directory")
 	client := flags.String("http-client", "", "Issue or replace a desktop HTTP client token for the selected hosts and exit")
 	revoke := flags.String("revoke-http-client", "", "Revoke a named desktop HTTP client token and exit")
+	allHosts := flags.Bool("all-hosts", false, "Grant a desktop HTTP client dynamic access to all authorized SSH hosts (for --http-client)")
 	var hosts []string
 	flags.Func("host", "Limit this server to an authorized SSH host by ID, name, user@address:port, or address (repeatable)", func(value string) error {
 		hosts = append(hosts, value)
@@ -56,6 +57,10 @@ func runMCPServe(args []string) int {
 		flags.Usage()
 		return 2
 	}
+	if *allHosts && *client == "" {
+		fmt.Fprintln(os.Stderr, "motty mcp-serve: --all-hosts can only be used with --http-client")
+		return 2
+	}
 	options := workbench.AgentOptions{
 		KnownHostsPath: knownHostsPath(*dir),
 		AIDatabasePath: aiDatabasePath(*dir),
@@ -63,6 +68,7 @@ func runMCPServe(args []string) int {
 		Log:            os.Stderr,
 		TransferRoots:  transferRoots,
 		HostSelectors:  hosts,
+		AllHosts:       *allHosts,
 		AccessLimit:    *access,
 		AllowedTools:   allowedTools,
 		AllowSudo:      *allowSudo,
@@ -93,10 +99,35 @@ func runMCPServe(args []string) int {
 	// alive holding motty.exe open; watchParent ends it with the client. Where
 	// the pipe closes by itself, watchParent does nothing.
 	defer watchParent(cancel)()
+	options.Reload = mcpReload(ctx, flags, options)
 	err := workbench.ServeAgentMCP(ctx, os.Stdin, os.Stdout, options)
 	if err != nil && ctx.Err() == nil {
 		fmt.Fprintln(os.Stderr, "motty mcp-serve:", err)
 		return 1
 	}
 	return 0
+}
+
+// mcpReloadArgs keeps every startup restriction, replacing only the host
+// selectors with the IDs they resolved to at the original launch. Func flags
+// can occur more than once and have no String representation.
+func mcpReloadArgs(flags *flag.FlagSet, options workbench.AgentOptions, hostIDs []string) []string {
+	args := []string{os.Args[0], "mcp-serve"}
+	flags.Visit(func(f *flag.Flag) {
+		var values []string
+		switch f.Name {
+		case "host":
+			values = hostIDs
+		case "allow-tool":
+			values = options.AllowedTools
+		case "transfer-root":
+			values = options.TransferRoots
+		default:
+			values = []string{f.Value.String()}
+		}
+		for _, value := range values {
+			args = append(args, "--"+f.Name+"="+value)
+		}
+	})
+	return args
 }

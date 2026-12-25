@@ -217,23 +217,6 @@ func hostPrivacyMaskThenVisibleWidths(canvas *gfx.Canvas, hidden, visible string
 	return maskWidth, hostPrivacyVisibleWidth(canvas, visible, style, max(available-maskWidth, 0))
 }
 
-func (state *State) hostPrivacySubtitleIsUser(host Host) bool {
-	switch host.Protocol {
-	case protocolVNC:
-		// A VNC host over SSH shows the SSH login even when no VNC user is set;
-		// a direct VNC host without a user shows its protocol (hostSubtitle).
-		return host.ViaSSH || host.User != ""
-	case protocolRDP, protocolWSL:
-		return host.User != ""
-	case protocolSPICE:
-		// A direct SPICE host's subtitle is its protocol; over SSH it is the
-		// SSH login (hostSubtitle).
-		return host.ViaSSH
-	default:
-		return true
-	}
-}
-
 func hostPrivacyVisibleWidth(canvas *gfx.Canvas, value string, style gfx.TextStyle, available float32) float32 {
 	if available <= 0 || value == "" {
 		return 0
@@ -341,10 +324,13 @@ func (state *State) hostPrivacyConnectionWidth(canvas *gfx.Canvas, host Host, av
 		return 0
 	}
 	style := gfx.TextStyle{Size: metrics.FontSizeS, Color: state.pal.muted}
+	if host.isLocalShell() && host.target == "" {
+		return hostPrivacyVisibleWidth(canvas, state.hostSubtitle(host), style, available)
+	}
 	if host.Protocol == protocolVNC || host.Protocol == protocolSPICE {
 		return state.hostPrivacyTargetWidth(canvas, host, style, available)
 	}
-	if host.Protocol == protocolSerial || host.Protocol == protocolADB || host.Protocol == protocolWeb || (host.Protocol == protocolRDP || host.isWSL()) && host.User == "" {
+	if host.Protocol == protocolSerial || host.Protocol == protocolADB || host.Protocol == protocolWeb || (host.Protocol == protocolRDP || host.isWSL() || host.isLocalShell()) && host.User == "" {
 		return state.hostPrivacyTargetWidth(canvas, host, style, available)
 	}
 
@@ -371,11 +357,15 @@ func (state *State) paintHostPrivacyConnection(canvas *gfx.Canvas, bounds gfx.Re
 		return
 	}
 	style := gfx.TextStyle{Size: metrics.FontSizeS, Color: state.pal.muted}
+	if host.isLocalShell() && host.target == "" {
+		paintHostGridLine(canvas, state.hostSubtitle(host), bounds, 19, style)
+		return
+	}
 	if host.Protocol == protocolVNC || host.Protocol == protocolSPICE {
 		state.paintHostPrivacyTarget(canvas, bounds, host, 19, style)
 		return
 	}
-	if host.Protocol == protocolSerial || host.Protocol == protocolADB || host.Protocol == protocolWeb || (host.Protocol == protocolRDP || host.isWSL()) && host.User == "" {
+	if host.Protocol == protocolSerial || host.Protocol == protocolADB || host.Protocol == protocolWeb || (host.Protocol == protocolRDP || host.isWSL() || host.isLocalShell()) && host.User == "" {
 		state.paintHostPrivacyTarget(canvas, bounds, host, 19, style)
 		return
 	}
